@@ -1,11 +1,11 @@
-# furio — Claude Code 같은 코딩 에이전트(openclaude) + 서버 NPU
+# FuRe: Claude Code 같은 코딩 에이전트(openclaude) + 서버 NPU
 
 > 이 문서의 명령은 저장소의 `client/` 폴더 안에서 실행한다고 가정한다. 저장소 루트에서 실행할 때는 `client/install.sh` 처럼 앞에 폴더 이름을 붙인다. 전체 개요는 [루트 README](../README.md).
 
 [openclaude](https://github.com/Twigpine/openclaude)
 
 ```
-[내 Mac/Win] furio (openclaude, Node≥22) ──► localhost:8400 ──[SSH 터널]──► [서버] furiosa_router → furiosa-llm serve(NPU)
+[내 Mac/Win] fure (openclaude, Node≥22) ──► localhost:8400 ──[SSH 터널]──► [서버] furiosa_router → furiosa-llm serve(NPU)
 ```
 
 ---
@@ -21,7 +21,7 @@ bash serve-router.sh start                               # 이미 sdi 용으로 
 ## 2. 사용자 — 각자 PC
 
 > **사전 요구: Node ≥ 22 또는 [bun](https://bun.sh)** (openclaude 요구). 없으면 `nvm install 22` 또는 `brew install node`(Mac) / nodejs.org(Win).
-> node 를 못 올리는 곳(예: node 18 이 묶인 서버)은 `curl -fsSL https://bun.sh/install | bash` 로 bun 을 깔면 설치기와 `furio` 가 bun 으로 돕니다. 패키지를 받는 데 npm 은 필요합니다.
+> node 를 못 올리는 곳(예: node 18 이 묶인 서버)은 `curl -fsSL https://bun.sh/install | bash` 로 bun 을 깔면 설치기와 `fure` 가 bun 으로 돕니다. 패키지를 받는 데 npm 은 필요합니다.
 
 ### 2-A. 원격(집/외부) — SSH 터널 (권장)
 **터미널 ①** — 터널(유지):
@@ -29,26 +29,26 @@ bash serve-router.sh start                               # 이미 sdi 용으로 
 SDI_SSH_USER=<계정> SDI_SSH_HOST=<SERVER_PUBLIC_IP> SDI_SSH_PORT=<SSH_PORT> bash furio-connect.sh
 #   (= ssh -p <SSH_PORT> -N -L 8400:localhost:8400 <계정>@<SERVER_PUBLIC_IP>)  ← 비밀번호
 ```
->  다른 서버 계정이면 `jun`(또는 `SDI_SSH_USER`)만 바꾸면 됩니다(install/furio/설정 그대로).
+>  다른 서버 계정이면 `jun`(또는 `SDI_SSH_USER`)만 바꾸면 됩니다(install/fure/설정 그대로).
 
 
 **터미널 ②** — 설치(최초 1회) + 사용:
 ```bash
 SDI_SERVER=http://127.0.0.1:8400 bash install.sh   # 인증 ON 이면 SDI_API_KEY=<키> 추가
-furio                                               # Claude 같은 TUI
+fure                                               # Claude 같은 TUI
 ```
 
 ### 2-B. 사내 같은 LAN — 직접 (터널 불필요)
 ```bash
 SDI_SERVER=http://<SERVER_IP>:8400 bash install.sh
-furio
+fure
 ```
 
 **Windows (PowerShell)** — 터미널① 터널 후:
 ```powershell
 $env:SDI_SERVER="http://127.0.0.1:8400"
 powershell -ExecutionPolicy Bypass -File install.ps1
-furio
+fure
 ```
 
 ### 2-C. 서버에 못 붙는 PC — 설치하는 두 가지 방법
@@ -96,7 +96,7 @@ python3 mock-router.py --load-seconds 15     # 노랑 LED 를 더 오래 보고 
 **터미널 ②** — 설치 후 실행:
 ```bash
 SDI_SERVER=http://127.0.0.1:8400 bash install.sh
-furio
+fure
 ```
 
 이대로면 업스트림 openclaude 가 깔려 NPU 기능이 **안 보인다**. 기능을 보려면 포크를 직접
@@ -129,26 +129,26 @@ python3 mock-router.py --client-dist /경로/openclaude/dist
 ## 3. 사용
 
 ```bash
-furio                       # Claude 같은 코딩 에이전트 TUI (추론=서버 NPU, 코딩=로컬)
-furio -p "버그 고쳐줘"        # 비대화형 한 줄(print 모드)
-furio --model gpt-oss-120b  # 모델 변경(또는 OPENAI_MODEL 환경변수) — 목록: curl -s localhost:8400/v1/models
-furio --continue            # 직전 대화 이어가기
+fure                       # Claude 같은 코딩 에이전트 TUI (추론=서버 NPU, 코딩=로컬)
+fure -p "버그 고쳐줘"        # 비대화형 한 줄(print 모드)
+fure --model gpt-oss-120b  # 모델 변경(또는 OPENAI_MODEL 환경변수) — 목록: curl -s localhost:8400/v1/models
+fure --continue            # 직전 대화 이어가기
 ```
-TUI 안: `/` 슬래시 명령, 권한 프롬프트(Claude 처럼 도구 실행 전 확인), `@파일` 등. ⚠️ **작업은 일반 프로젝트 폴더에서** — `.claude` 등 민감 경로엔 쓰기가 차단됩니다. 터널 방식이면 furio 쓰는 동안 터널 유지.
+TUI 안: `/` 슬래시 명령, 권한 프롬프트(Claude 처럼 도구 실행 전 확인), `@파일` 등. ⚠️ **작업은 일반 프로젝트 폴더에서** — `.claude` 등 민감 경로엔 쓰기가 차단됩니다. 터널 방식이면 fure 쓰는 동안 터널 유지.
 
 ### 완전 자동 실행 모드 (권한 확인 없이 끝까지)
 기본은 Claude 처럼 도구 실행 전 **확인**합니다. 확인 없이 알아서 진행시키려면 두 가지 방법:
 
 **① 한 번만(그 실행에만)** — 플래그로:
 ```bash
-furio --dangerously-skip-permissions          # TUI, 모든 권한 프롬프트 생략(완전자동)
-furio -p "리팩터링하고 테스트 돌려줘" --dangerously-skip-permissions   # 비대화형 1회 완전자동
-furio --permission-mode acceptEdits           # 파일 편집만 자동(Bash 등 위험작업은 확인)
+fure --dangerously-skip-permissions          # TUI, 모든 권한 프롬프트 생략(완전자동)
+fure -p "리팩터링하고 테스트 돌려줘" --dangerously-skip-permissions   # 비대화형 1회 완전자동
+fure --permission-mode acceptEdits           # 파일 편집만 자동(Bash 등 위험작업은 확인)
 ```
 
 **② 늘 자동으로(영구)** — `FURIO_AUTO` 환경변수(설치기가 래퍼에 심어둠):
 ```bash
-FURIO_AUTO=1 furio                # 이번 셸에서만 완전자동
+FURIO_AUTO=1 fure                # 이번 셸에서만 완전자동
 echo 'export FURIO_AUTO=1' >> ~/.zshrc   # 항상 완전자동(새 터미널부터)
 # 또는 설치 때 기본값으로 굽기:  FURIO_AUTO=1 SDI_SERVER=... bash install.sh
 ```
@@ -163,7 +163,7 @@ echo 'export FURIO_AUTO=1' >> ~/.zshrc   # 항상 완전자동(새 터미널부�
 
 `safe` 는 "전부 묻기"와 "전부 허용" 사이의 실용적인 중간입니다. 규칙에 없는 명령은 **여전히 사람에게 물어보므로**, 완전자동보다 안전하면서도 읽기·검색·테스트 같은 반복 작업은 막히지 않습니다.
 ```bash
-FURIO_AUTO=safe furio
+FURIO_AUTO=safe fure
 ```
 
 **규칙은 파일로 열려 있고 직접 고칠 수 있습니다** (`~/.furio/` 안):
@@ -180,7 +180,7 @@ FURIO_AUTO=safe furio
 > 🔒 완전자동은 파일 삭제·셸 명령까지 사람이 안 막습니다. **신뢰하는 프로젝트 폴더에서만** 쓰세요.
 > 무한 진행은 **똑같은 도구 호출이 3번 반복되면 자동 차단**되는 가드가 기본으로 막아줍니다(설정 불필요). 추가 한도인 `--max-turns N`·`--max-budget-usd` 는 **비대화형(`-p`) 전용**이라 TUI 에선 효과가 없습니다.
 
-> **껐다 켜기/정리**: `furio`·openclaude 는 맥에 설치된 로컬 명령이라 서버 stop 해도 안 지워집니다(정리 불필요). 다음엔 서버 `serve-router.sh start` + 맥 터널만. 완전 삭제는 `rm -rf ~/.furio ~/.local/bin/furio`.
+> **껐다 켜기/정리**: `fure`·openclaude 는 맥에 설치된 로컬 명령이라 서버 stop 해도 안 지워집니다(정리 불필요). 다음엔 서버 `serve-router.sh start` + 맥 터널만. 완전 삭제는 `rm -rf ~/.furio ~/.local/bin/fure`.
 
 ---
 
@@ -190,7 +190,7 @@ FURIO_AUTO=safe furio
 openclaude 의 첫 요청은 큽니다(~17.8k 토큰 = 시스템프롬프트 8.0k + 도구정의 8.8k). 여기에 출력토큰까지 더해지면 모델 ctx 를 넘습니다.
 설치기가 **`CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192`** 를 자동 적용하지만, 직접 키웠다면 줄이세요:
 ```bash
-CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192 furio
+CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192 fure
 ```
 **근본 원인 하나 더 — 설치기가 자동으로 해결합니다.** openclaude 는 우리 라우터의 모델 id 를 모르기 때문에, 알려주지 않으면 **모든 모델을 128000 토큰이라고 가정**합니다. 실제 우리 모델은 40960~262144 로 제각각이라, 작은 모델에선 초과가 나고 큰 모델은 손해입니다.
 설치기가 `/router/models` 에서 모델별 실제 ctx 를 받아 `~/.furio/ctx.json` 에 저장하고, 래퍼가 `CLAUDE_CODE_OPENAI_CONTEXT_WINDOWS` 로 넘깁니다. **서버에서 모델을 추가/변경했다면 install.sh 를 다시 돌려야 이 값이 갱신됩니다.**
@@ -203,7 +203,7 @@ cat ~/.furio/ctx.json                       # 지금 알고 있는 모델별 ctx
 
 **그래도 빠듯하면 도구를 줄이세요**(도구정의가 ~8.8k 를 차지합니다):
 ```bash
-FURIO_TOOLS="Bash,Edit,Read,Write,Glob,Grep" furio     # 필요한 도구만 → 요청 토큰 대폭 절감
+FURIO_TOOLS="Bash,Edit,Read,Write,Glob,Grep" fure     # 필요한 도구만 → 요청 토큰 대폭 절감
 ```
 
 ### 첫 실행에서 처음 보는 확인 화면이 뜸
@@ -213,7 +213,7 @@ openclaude 0.25.0 은 서드파티 프로바이더에 대해 **최초 1회 온�
 NPU 는 모델을 **늦게** 올립니다(라우터가 최대 480초 대기). openclaude 는 응답헤더 마감(`API_TIMEOUT_MS`, 기본 600초)과 SSE 유휴 한도(`CLAUDE_STREAM_IDLE_TIMEOUT_MS`, 기본 **90초**)를 두는데 둘 다 우리 콜드스타트엔 빠듯합니다. 두 기본값은 v0.33.0 에서도 같고, 유휴 한도의 상한이 사실상 무제한이라 래퍼가 주는 600초가 잘리지 않습니다(2026-10-23 소스 확인).
 설치기가 각각 **900000ms / 600000ms** 로 넉넉히 잡아 둡니다. 더 늘리려면:
 ```bash
-API_TIMEOUT_MS=1200000 CLAUDE_STREAM_IDLE_TIMEOUT_MS=900000 furio
+API_TIMEOUT_MS=1200000 CLAUDE_STREAM_IDLE_TIMEOUT_MS=900000 fure
 ```
 
 ### `node: ... required` / Node 버전 오류
@@ -222,13 +222,13 @@ openclaude 는 Node ≥22 가 필요합니다. 둘 중 하나를 깔고 설치�
 nvm install 22 && nvm use 22                 # 또는 brew install node (Mac)
 curl -fsSL https://bun.sh/install | bash     # node 를 못 올릴 때 (예: 서버의 node 18)
 ```
-다시 설치한 `furio` 는 실행할 때마다 node 버전을 봅니다. 22 이상이면 node 로, 아니면 bun 으로 돌고,
+다시 설치한 `fure` 는 실행할 때마다 node 버전을 봅니다. 22 이상이면 node 로, 아니면 bun 으로 돌고,
 둘 다 없으면 무엇을 깔아야 하는지 알려주고 멈춥니다.
 
 ### 모델이 도구 대신 권한/위치 얘기만 하고 파일을 안 만듦
 `.claude` 같은 **민감 경로**에서 실행했을 때 납니다 — **일반 프로젝트 폴더**에서 실행하세요.
 
-### `furio: command not found`
+### `fure: command not found`
 ```bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc   # 후 새 터미널
 ```
@@ -302,7 +302,8 @@ claude-agent/                       ← 저장소(서버). 여기를 고치고 �
 ├── config/                         ← openclaude 설정·세션(유저 기존 openclaude 와 격리)
 └── bin/openclaude                  ← openclaude 본체(격리 설치, 손대지 않음)
 
-~/.local/bin/furio                  ← 실행 명령(래퍼). 위 규칙을 읽어 openclaude 에 넘김
+~/.local/bin/fure                   ← 실행 명령(래퍼). 위 규칙을 읽어 openclaude 에 넘김
+~/.local/bin/furio                  ← 옛 이름. fure 를 가리키는 링크
 ```
 
-**동작 순서**: `furio` 실행 → 래퍼가 `FURIO_AUTO` 확인 → `safe` 면 `auto-allow.txt`/`auto-deny.txt` 를 읽어 `--allowed-tools`/`--disallowed-tools` 인자로 조립 → `openclaude` 실행. openclaude 의 규칙 파서는 괄호를 인식하므로 `Bash(git status:*)` 처럼 **공백이 든 규칙도 안전**합니다(실측 확인).
+**동작 순서**: `fure` 실행 → 래퍼가 `FURIO_AUTO` 확인 → `safe` 면 `auto-allow.txt`/`auto-deny.txt` 를 읽어 `--allowed-tools`/`--disallowed-tools` 인자로 조립 → `openclaude` 실행. openclaude 의 규칙 파서는 괄호를 인식하므로 `Bash(git status:*)` 처럼 **공백이 든 규칙도 안전**합니다(실측 확인).

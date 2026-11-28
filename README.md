@@ -1,15 +1,15 @@
-# furio — Furiosa RNGD NPU 위에서 도는 코딩 에이전트
+# FuRe: Furiosa RNGD NPU 위에서 도는 코딩 에이전트
 
-터미널에서 `furio` 를 치면 Claude Code 같은 코딩 에이전트가 뜨고, 추론은 연구실의
+터미널에서 `fure` 를 치면 Claude Code 같은 코딩 에이전트가 뜨고, 추론은 연구실의
 Furiosa RNGD NPU 가 한다. 클라우드 API 키도, GPU 도 필요 없다.
 
-![furio 화면](furio.png)
+![FuRe 화면](furio.png)
 
 구조는 셋이다.
 
 | 폴더 | 무엇 | 누가 쓰나 |
 |---|---|---|
-| `client/` | `furio` 설치기(Linux·macOS·Windows), SSH 터널 도우미, 목 라우터 | 쓰는 사람 |
+| `client/` | `fure` 설치기(Linux·macOS·Windows), SSH 터널 도우미, 목 라우터 | 쓰는 사람 |
 | `server/` | 모델을 요청 때 올리는 라우터(OpenAI 호환 `:8400`), furiosa-llm 파서 패치 | NPU 서버 운영자 |
 | `openclaude-npu/` | 화면(openclaude v0.33.0)에 NPU 기능을 더한 패치 74개 | 클라이언트를 직접 빌드할 때 |
 
@@ -50,25 +50,26 @@ powershell -ExecutionPolicy Bypass -File client\install.ps1
 
 서버가 인증을 켜 두었다면 설치·사용 모두에 키를 준다: `SDI_API_KEY=<키>`.
 
-설치기는 `~/.furio` 에만 설치하고 전역 npm 을 건드리지 않는다. 지우려면 `rm -rf ~/.furio ~/.local/bin/furio`.
+설치기는 `~/.furio` 에만 설치하고 전역 npm 을 건드리지 않는다. 지우려면 `rm -rf ~/.furio ~/.local/bin/fure ~/.local/bin/furio`.
+옛 명령 `furio` 는 `fure` 를 가리키는 링크로 남아 당분간 그대로 된다.
 
 ## 2. 쓰는 사람 — 사용
 
 ```bash
-furio                          # 화면(TUI) 열기
-furio agents                   # 이 컴퓨터에서 하던 세션을 골라 이어 쓰기 (세션 안에서는 빈 프롬프트에서 ←)
-furio -p "PROMPT.md 대로 base_run.py 를 고쳐 새 파일로 만들어줘"   # 한 줄 실행
-furio --model Qwen3-32B-FP8    # 이번 실행만 다른 모델로
+fure                          # 화면(TUI) 열기
+fure agents                   # 이 컴퓨터에서 하던 세션을 골라 이어 쓰기 (세션 안에서는 빈 프롬프트에서 ←)
+fure -p "PROMPT.md 대로 base_run.py 를 고쳐 새 파일로 만들어줘"   # 한 줄 실행
+fure --model Qwen3-32B-FP8    # 이번 실행만 다른 모델로
 ```
 
-`furio agents` 는 이 컴퓨터가 작업한 세션을 프로젝트 폴더별로 묶어 보여준다(지금 폴더가 맨 위).
-`↑↓` 로 옮기고 `Enter` 로 이어 쓴다 — 다른 폴더 세션이면 그 폴더에서 furio 가 다시 떠서 이어진다.
+`fure agents` 는 이 컴퓨터가 작업한 세션을 프로젝트 폴더별로 묶어 보여준다(지금 폴더가 맨 위).
+`↑↓` 로 옮기고 `Enter` 로 이어 쓴다 — 다른 폴더 세션이면 그 폴더에서 fure 가 다시 떠서 이어진다.
 `ctrl+x` 두 번은 삭제, 아래 상자에 할 일을 적고 `Enter` 면 그 글을 첫 프롬프트로 새 세션이 뜬다.
 세션 안에서는 **빈 프롬프트에서 `←`** 를 누르면(또는 `/switch`) 같은 화면이 나온다 — 대화 위에
 따로 뜨는 화면이라 몇 번을 들어갔다 나와도 자리가 같고, `Esc`·`ctrl+c` 로 닫으면 대화가 그대로
 돌아온다. 휠로도 움직인다. 아래 `FURIO_AGENTS`(서브에이전트 끄기)와는 다른 것이다.
 
-![furio agents 화면](furio-agents.png)
+![fure agents 화면](furio-agents.png)
 
 화면 안에서:
 
@@ -80,7 +81,7 @@ furio --model Qwen3-32B-FP8    # 이번 실행만 다른 모델로
 같은 소스를 `FURIO_EDITION=class` 로 빌드한 것으로, 저장소 `furio-class` 에서 배포한다(설치기·빌드 스크립트·패치 사본).
 설문 응답을 모으고 보는 쪽(라우터 `/survey/responses`·`/router/survey/*`)은 `server/README.md` 에 있다.
 
-![furio 설문 화면 — 수업판](furio-survey.png)
+![FuRe 설문 화면, 수업판](furio-survey.png)
 
 기본 모델은 `gpt-oss-120b` 다(도구 호출·코드 작성 실측 확인). 도구 호출까지 확인한 모델은
 `gpt-oss-120b`, `Solar-Open-100B`, `Qwen3-32B-FP8`, `Llama-3.3-70B-Instruct` 넷이다.
@@ -104,7 +105,7 @@ furio --model Qwen3-32B-FP8    # 이번 실행만 다른 모델로
 
 ```bash
 # 예: 지켜보지 않고 돌릴 때 — 편집은 자동, 도구 왕복은 100 까지
-FURIO_AUTO=edits FURIO_MAX_TURNS=100 furio -p "테스트 실패 원인을 찾아 고쳐줘"
+FURIO_AUTO=edits FURIO_MAX_TURNS=100 fure -p "테스트 실패 원인을 찾아 고쳐줘"
 ```
 
 ## 3. NPU 없이 먼저 보기
@@ -115,7 +116,7 @@ FURIO_AUTO=edits FURIO_MAX_TURNS=100 furio -p "테스트 실패 원인을 찾아
 ```bash
 python3 client/mock-router.py &                       # :8400
 SDI_SERVER=http://127.0.0.1:8400 bash client/install.sh
-furio
+fure
 ```
 
 ## 4. 서버 운영자 — 라우터 띄우기
@@ -158,7 +159,7 @@ bash server/furiosa_patches/install.sh      # qwen3_coder 파서 등록 (venv �
 | 증상 | 조치 |
 |---|---|
 | `Error: Detected 18.x … requires Node.js >=22` | `nvm install 22` 또는 `curl -fsSL https://bun.sh/install \| bash` 후 설치기를 다시 돌린다 |
-| `furio: command not found` | `~/.local/bin` 이 PATH 에 있는지 확인 (`export PATH="$HOME/.local/bin:$PATH"`) |
+| `fure: command not found` | `~/.local/bin` 이 PATH 에 있는지 확인 (`export PATH="$HOME/.local/bin:$PATH"`) |
 | `서버 도달 실패` | 라우터가 떠 있는지(`curl $SDI_SERVER/v1/models`), 터널 창이 살아 있는지 |
 | `400 … exceeds model maximum context length` | `FURIO_MAX_OUTPUT` 를 낮추거나 ctx 가 큰 모델로 바꾼다 |
 | 모델이 파일을 안 만들고 설명만 한다 | 도구 호출이 되는 모델인지 확인 — 위 네 모델 중에서 고른다 |
