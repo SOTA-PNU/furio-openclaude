@@ -101,7 +101,7 @@ fure --model Qwen3-32B-FP8    # 이번 실행만 다른 모델로
 | `FURIO_MAX_TURNS` | 요청 하나가 쓸 도구 왕복 한도 (기본 50) |
 | `FURIO_AGENTS=0` | 서브에이전트(Agent/Task) 끄기 — NPU 에선 위임 한 번에 메인 모델이 내려간다 |
 | `FURIO_TOOLS` | 도구 축소 (예: `Bash,Edit,Read,Write,Glob,Grep`) — 작은 ctx 모델에서 여유가 생긴다 |
-| `FURIO_CMD` / `FURIO_HOME` / `FURIO_BIN_DIR` | 명령 이름·설치 위치 바꾸기 |
+| `FURIO_CMD` / `FURIO_HOME` / `FURIO_BIN_DIR` | 명령 이름·설치 위치 바꾸기. 설치 폴더 기본값은 `fure` 면 `~/.furio`, 다른 이름이면 `~/.<명령>` |
 
 ```bash
 # 예: 지켜보지 않고 돌릴 때 — 편집은 자동, 도구 왕복은 100 까지

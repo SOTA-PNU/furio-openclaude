@@ -39,7 +39,8 @@ MODEL="${FURIO_MODEL:-gpt-oss-120b}"                   # 기본 모델(agent-rea
 MAXOUT="${FURIO_MAX_OUTPUT:-8192}"                     # ⚠️ openclaude 큰 시스템프롬프트(~17.6k)+출력이 ctx 초과 방지
 AUTODEF="${FURIO_AUTO:-}"                              # 자동모드 기본값. 빈값=매번확인(가장 안전) / safe=규칙기반 / edits=편집만 / 1=완전자동
 ORIG_PATH="$PATH"
-HOME_DIR="${FURIO_HOME:-$HOME/.furio}"                 # openclaude 격리 설치/설정 위치(명령 이름과 따로, 토큰과 기록 유지)
+if [ "$CMD" = fure ]; then HOME_DEF="$HOME/.furio"; else HOME_DEF="$HOME/.$CMD"; fi  # fure 는 옛 ~/.furio 그대로(토큰과 기록 유지)
+HOME_DIR="${FURIO_HOME:-$HOME_DEF}"                     # openclaude 격리 설치/설정 위치
 BIN_DIR="${FURIO_BIN_DIR:-$HOME/.local/bin}"
 
 echo "[1/4] 실행 런타임 확인 (openclaude 는 Node ≥22 요구)"

@@ -23,7 +23,7 @@ if ($cmd -eq 'furio') { $cmd = 'fure'; $renamed = $true }
 $model  = if ($env:FURIO_MODEL)      { $env:FURIO_MODEL }      else { 'gpt-oss-120b' }
 $maxout = if ($env:FURIO_MAX_OUTPUT) { $env:FURIO_MAX_OUTPUT } else { '8192' }
 $auto   = if ($env:FURIO_AUTO)       { $env:FURIO_AUTO }       else { '' }   # 완전자동 기본값(빈값=확인모드)
-$HomeDir = Join-Path $env:USERPROFILE ".furio"
+$HomeDir = if ($cmd -eq 'fure') { Join-Path $env:USERPROFILE ".furio" } else { Join-Path $env:USERPROFILE ".$cmd" }
 $BinDir  = Join-Path $HomeDir "bin"
 New-Item -ItemType Directory -Force -Path $HomeDir,$BinDir | Out-Null
 
