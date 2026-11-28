@@ -31,13 +31,15 @@ SDI_API_KEY="${SDI_API_KEY:-}"                       # 키는 선택 — 서버 
 if [ -n "$SDI_API_KEY" ]; then
   case "$SDI_API_KEY" in *[!A-Za-z0-9._-]*) echo "[fail] SDI_API_KEY 에 허용 안 되는 문자(영숫자와 . _ - 만)"; exit 1 ;; esac
 fi
-CMD="${FURIO_CMD:-furio}"                               # 명령 이름(리브랜딩: FURIO_CMD)
+CMD="${FURIO_CMD:-fure}"                                # 명령 이름(리브랜딩: FURIO_CMD)
+RENAMED=""
+if [ "$CMD" = "furio" ]; then CMD="fure"; RENAMED=1; fi  # 옛 래퍼의 update 가 넘긴 옛 기본값
 BRAND="${FURIO_BRAND:-Furio (Furiosa NPU)}"
 MODEL="${FURIO_MODEL:-gpt-oss-120b}"                   # 기본 모델(agent-ready). /v1/models 의 id
 MAXOUT="${FURIO_MAX_OUTPUT:-8192}"                     # ⚠️ openclaude 큰 시스템프롬프트(~17.6k)+출력이 ctx 초과 방지
 AUTODEF="${FURIO_AUTO:-}"                              # 자동모드 기본값. 빈값=매번확인(가장 안전) / safe=규칙기반 / edits=편집만 / 1=완전자동
 ORIG_PATH="$PATH"
-HOME_DIR="${FURIO_HOME:-$HOME/.$CMD}"                  # openclaude 격리 설치/설정 위치
+HOME_DIR="${FURIO_HOME:-$HOME/.furio}"                 # openclaude 격리 설치/설정 위치(명령 이름과 따로, 토큰과 기록 유지)
 BIN_DIR="${FURIO_BIN_DIR:-$HOME/.local/bin}"
 
 echo "[1/4] 실행 런타임 확인 (openclaude 는 Node ≥22 요구)"
@@ -620,6 +622,7 @@ fi
 exec "$OC_BIN" \${AUTO_ARGS[@]+"\${AUTO_ARGS[@]}"} \${TOOL_ARGS[@]+"\${TOOL_ARGS[@]}"} \${TURN_ARGS[@]+"\${TURN_ARGS[@]}"} "\$@"
 EOF
 chmod 755 "$BIN_DIR/$CMD"
+if [ "$CMD" = "fure" ]; then ln -sfn fure "$BIN_DIR/furio"; fi   # 옛 습관용: furio 도 fure 로
 
 echo
 echo "✅ 설치 완료. (openclaude: $HOME_DIR, 명령: $BIN_DIR/$CMD)"
@@ -631,5 +634,6 @@ esac
 echo "   실행:  $CMD              # Claude 같은 코딩 에이전트 TUI"
 echo "          $CMD -p \"...\"     # 비대화형 한 줄(print)"
 echo "          $CMD --model gpt-oss-120b   # 또는 OPENAI_MODEL 로 모델 변경"
-echo "   ⚠️ 작업은 일반 프로젝트 폴더에서(.claude 등 민감 경로엔 쓰기 차단). 터널 방식이면 furio 쓰는 동안 터널 유지."
-echo "   제거:  rm -rf \"$HOME_DIR\" \"$BIN_DIR/$CMD\""
+echo "   ⚠️ 작업은 일반 프로젝트 폴더에서(.claude 등 민감 경로엔 쓰기 차단). 터널 방식이면 $CMD 쓰는 동안 터널 유지."
+echo "   제거:  rm -rf \"$HOME_DIR\" \"$BIN_DIR/$CMD\" \"$BIN_DIR/furio\""
+[ -n "$RENAMED" ] && echo "   앞으로 fure 로 실행하세요. furio 도 당분간 됩니다."
