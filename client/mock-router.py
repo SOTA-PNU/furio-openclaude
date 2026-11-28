@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-furio 목(mock) 라우터 — NPU 서버 없이 클라이언트 기능만 테스트한다.
+FuRe 목(mock) 라우터: NPU 서버 없이 클라이언트 기능만 테스트한다.
 
 서버에 접속할 수 없는 개인 PC 에서 openclaude 포크에 넣은 기능
 (모델별 LED·dp/pp 위젯·모델 설명·Shift+Tab 자동모드)을 그대로 확인하려고 만들었다.
@@ -23,7 +23,7 @@ LOAD_SECONDS 뒤 up 이 된다. 카드가 모자라면 LRU 로 내려서(stoppin
 
 그 다음 다른 터미널에서:
   SDI_SERVER=http://127.0.0.1:8400 bash install.sh
-  furio
+  fure
 """
 import argparse
 import hashlib
@@ -338,7 +338,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     global FLEET
-    ap = argparse.ArgumentParser(description="furio 목 라우터 (NPU 없이 클라이언트 기능 테스트)")
+    ap = argparse.ArgumentParser(description="FuRe 목 라우터 (NPU 없이 클라이언트 기능 테스트)")
     ap.add_argument("--port", type=int, default=8400)
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--load-seconds", type=float, default=8.0,

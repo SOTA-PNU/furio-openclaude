@@ -45,7 +45,7 @@ BIN_DIR="${FURIO_BIN_DIR:-$HOME/.local/bin}"
 echo "[1/4] 실행 런타임 확인 (openclaude 는 Node ≥22 요구)"
 # bun 도 받아들인다. RNGD 서버처럼 배포판 node 가 18 에 묶여 있고 nvm 을 깔 수 없는(또는
 # npm prefix 가 이미 잡혀 있어 nvm 이 거부하는) 환경이 있어서다. bun 은 Node 호환 런타임이라
-# openclaude 가 그대로 돈다 — 아래 헬퍼와 furio 래퍼가 같은 것을 쓴다.
+# openclaude 가 그대로 돈다 — 아래 헬퍼와 fure 래퍼가 같은 것을 쓴다.
 #
 # 판정은 '그 런타임이 흉내 내는 Node 주 버전이 22 이상인가' 하나로 한다. bun 이 있기만 해서는
 # 부족하다 — 옛 bun 은 아래 격리 플래그를 몰라 헬퍼가 전부 조용히 실패한다.
@@ -127,7 +127,7 @@ if [ -d "$HOME_DIR/lib/node_modules/@gitlawb/openclaude" ]; then
   echo "      [ok] 이름 변경 전 사본 제거(@gitlawb/openclaude)"
 fi
 
-# 포크 dist 덮어쓰기. 실패하면 업스트림 dist 가 그대로 남아 furio 는 계속 동작한다
+# 포크 dist 덮어쓰기. 실패하면 업스트림 dist 가 그대로 남아 fure 는 계속 동작한다
 # (NPU LED·dp/pp 위젯만 빠짐) — 설치를 통째로 실패시키지 않는다.
 if [ -n "$LOCAL_DIST" ] || [ -n "$FORK_VER" ]; then
   DIST_DIR="$HOME_DIR/lib/node_modules/@twigpine/openclaude/dist"
@@ -514,9 +514,9 @@ export CLAUDE_CODE_USE_OPENAI=1
 export OPENAI_BASE_URL="$SDI_SERVER/v1"
 export OPENCLAUDE_CONFIG_DIR="\${OPENCLAUDE_CONFIG_DIR:-$HOME_DIR/config}"   # 유저 기존 openclaude 와 격리
 # 기본 모델 = 직전에 쓰던 모델. openclaude 는 /model 로 바꿀 때마다 그 값을 config 의
-# settings.json 에 저장한다(동기). 그걸 읽어 OPENAI_MODEL 기본값으로 쓰면, furio 를 다시
+# settings.json 에 저장한다(동기). 그걸 읽어 OPENAI_MODEL 기본값으로 쓰면, fure 를 다시
 # 켜도 마지막 모델이 그대로 뜬다. 우선순위: 명시적 OPENAI_MODEL > 직전 모델 > 설치 기본값($MODEL).
-# (furio --model 은 이와 무관하게 최우선으로 그 실행만 덮어쓴다.)
+# (fure --model 은 이와 무관하게 최우선으로 그 실행만 덮어쓴다.)
 # bun 은 PATH 에서 먼저 찾고, 없으면 설치 때 찾은 절대경로를 쓴다. ssh 원격 명령·cron 처럼 비대화형으로
 # 불리면 ~/.bun/bin 이 PATH 에 없어서다(RNGD 서버의 .bashrc 는 비대화형이면 그 설정 전에 끝난다).
 _BUN="\$(command -v bun 2>/dev/null || true)"; [ -n "\$_BUN" ] || _BUN="$BUN_BIN"
