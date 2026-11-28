@@ -636,4 +636,4 @@ echo "          $CMD -p \"...\"     # 비대화형 한 줄(print)"
 echo "          $CMD --model gpt-oss-120b   # 또는 OPENAI_MODEL 로 모델 변경"
 echo "   ⚠️ 작업은 일반 프로젝트 폴더에서(.claude 등 민감 경로엔 쓰기 차단). 터널 방식이면 $CMD 쓰는 동안 터널 유지."
 echo "   제거:  rm -rf \"$HOME_DIR\" \"$BIN_DIR/$CMD\" \"$BIN_DIR/furio\""
-[ -n "$RENAMED" ] && echo "   앞으로 fure 로 실행하세요. furio 도 당분간 됩니다."
+if [ -n "$RENAMED" ]; then echo "   앞으로 fure 로 실행하세요. furio 도 당분간 됩니다."; fi
