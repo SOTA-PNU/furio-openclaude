@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ───────────────────────────────────────────────────────────────────────────
-# furio — Claude Code 같은 코딩 에이전트(openclaude)를 서버 NPU 에 붙여 쓰는 CLI 설치기 (macOS / Linux)
+# fure: Claude Code 같은 코딩 에이전트(openclaude)를 서버 NPU 에 붙여 쓰는 CLI 설치기 (macOS / Linux)
 #
 # openclaude(github.com/Twigpine/openclaude)는 Claude Code 에서 파생된 오픈소스 CLI 라
 # "정말 Claude 같은" 경험(권한 프롬프트·CLAUDE.md·서브에이전트·슬래시 등)을 그대로 주되,
@@ -12,8 +12,8 @@
 #   예) SDI_SERVER=http://127.0.0.1:8400 bash install.sh
 #       (서버 인증 ON 이면 SDI_API_KEY=<키> 추가)
 #
-# 설치 후:  furio            # Claude 같은 코딩 에이전트 TUI (추론=서버 NPU)
-#           furio -p "..."   # 비대화형 한 줄(print 모드)
+# 설치 후:  fure             # Claude 같은 코딩 에이전트 TUI (추론=서버 NPU)
+#           fure -p "..."    # 비대화형 한 줄(print 모드)
 # ───────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 # 오프라인 설치(서버에 접속이 안 되는 PC): FURIO_OFFLINE=1
@@ -34,7 +34,7 @@ fi
 CMD="${FURIO_CMD:-fure}"                                # 명령 이름(리브랜딩: FURIO_CMD)
 RENAMED=""
 if [ "$CMD" = "furio" ]; then CMD="fure"; RENAMED=1; fi  # 옛 래퍼의 update 가 넘긴 옛 기본값
-BRAND="${FURIO_BRAND:-Furio (Furiosa NPU)}"
+BRAND="${FURIO_BRAND:-FuRe (Furiosa NPU)}"
 MODEL="${FURIO_MODEL:-gpt-oss-120b}"                   # 기본 모델(agent-ready). /v1/models 의 id
 MAXOUT="${FURIO_MAX_OUTPUT:-8192}"                     # ⚠️ openclaude 큰 시스템프롬프트(~17.6k)+출력이 ctx 초과 방지
 AUTODEF="${FURIO_AUTO:-}"                              # 자동모드 기본값. 빈값=매번확인(가장 안전) / safe=규칙기반 / edits=편집만 / 1=완전자동
@@ -471,7 +471,7 @@ GitHub API 작업(PR 생성·조회 등)은 등록된 MCP 도구(mcp__github__*)
 (도구를 좁히려면 frontmatter 에 tools: 를 추가하세요 — 단 MCP 를 쓰려면 mcp 툴명도 포함.)
 AGENTEOF
   scaffold_agent README.md <<AGENTEOF
-# furio 역할 에이전트 베이스
+# FuRe 역할 에이전트 베이스
 
 이 폴더(\`$ADIR\`)의 \`*.md\` 하나가 역할 에이전트 하나입니다.
 frontmatter \`name\` 이 \`settings.json\` 의 \`agentRouting\` 키와 연결됩니다.
@@ -494,9 +494,9 @@ frontmatter \`name\` 이 \`settings.json\` 의 \`agentRouting\` 키와 연결됩
 - default      → npu-small
 
 ## 자동화 켜기(선택)
-- 팀 협업:  \`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 furio\`
-- 코디네이터: \`CLAUDE_CODE_COORDINATOR_MODE=1 furio\`
-- 예약/폴링:  furio 안에서 CronCreate 도구
+- 팀 협업:  \`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 fure\`
+- 코디네이터: \`CLAUDE_CODE_COORDINATOR_MODE=1 fure\`
+- 예약/폴링:  fure 안에서 CronCreate 도구
 - 조건 반복:  \`/goal <조건>\`
 - 외부 동작:  \`/mcp\` 로 github 등 MCP 서버 등록 → git-ops 가 mcp__github__* 사용
 AGENTEOF
@@ -504,6 +504,8 @@ AGENTEOF
 fi
 
 echo "[4/4] '$CMD' 명령 설치: $BIN_DIR/$CMD"
+# 옛 furio 래퍼(링크가 아닌 파일)를 덮는 재설치면 새 이름을 한 줄 알린다
+if [ "$CMD" = "fure" ] && [ -f "$BIN_DIR/furio" ] && [ ! -L "$BIN_DIR/furio" ]; then RENAMED=1; fi
 cat > "$BIN_DIR/$CMD" <<EOF
 #!/usr/bin/env bash
 # $BRAND — openclaude(Claude Code 계열) + 서버 NPU(OpenAI 호환 라우터). 키는 래퍼에 없음(0600 파일).
@@ -594,7 +596,7 @@ if [ "\$_NODEMAJ" -ge 22 ]; then
 elif [ -n "\$_BUN" ] && [ -x "\$_BUN" ]; then
   _USE_BUN=1
 else
-  echo "furio: Node ≥22 도 bun 도 없습니다 (현재 node: \$(node -v 2>/dev/null || echo 없음))" >&2
+  echo "$CMD: Node ≥22 도 bun 도 없습니다 (현재 node: \$(node -v 2>/dev/null || echo 없음))" >&2
   echo "       'nvm install 22' 또는 'curl -fsSL https://bun.sh/install | bash'" >&2
   exit 1
 fi
@@ -635,5 +637,6 @@ echo "   실행:  $CMD              # Claude 같은 코딩 에이전트 TUI"
 echo "          $CMD -p \"...\"     # 비대화형 한 줄(print)"
 echo "          $CMD --model gpt-oss-120b   # 또는 OPENAI_MODEL 로 모델 변경"
 echo "   ⚠️ 작업은 일반 프로젝트 폴더에서(.claude 등 민감 경로엔 쓰기 차단). 터널 방식이면 $CMD 쓰는 동안 터널 유지."
-echo "   제거:  rm -rf \"$HOME_DIR\" \"$BIN_DIR/$CMD\" \"$BIN_DIR/furio\""
+_RM_LINK=""; if [ "$CMD" = "fure" ]; then _RM_LINK=" \"$BIN_DIR/furio\""; fi
+echo "   제거:  rm -rf \"$HOME_DIR\" \"$BIN_DIR/$CMD\"$_RM_LINK"
 if [ -n "$RENAMED" ]; then echo "   앞으로 fure 로 실행하세요. furio 도 당분간 됩니다."; fi
