@@ -1,6 +1,6 @@
-# NPU 패치 — openclaude 를 furio 클라이언트로
+# NPU 패치 — openclaude 를 FuRe 클라이언트로
 
-furio 의 화면은 [openclaude](https://github.com/Twigpine/openclaude)(Claude Code 계열 TUI)다.
+FuRe 의 화면은 [openclaude](https://github.com/Twigpine/openclaude)(Claude Code 계열 TUI)다.
 `openclaude-npu.patch` 는 거기에 NPU 연동을 더한 커밋 74개다.
 
 - 상태줄에 모델별 LED — 라우터의 `/router/status` 를 폴링해 올라오는 중(노랑)/사용 가능(초록)을 보여준다
@@ -12,9 +12,9 @@ furio 의 화면은 [openclaude](https://github.com/Twigpine/openclaude)(Claude 
   한 화면. 응답은 먼저 설정 폴더에 적고 그다음 라우터로 보내므로 서버가 꺼져 있어도 답이
   사라지지 않는다. 보낼 곳은 이미 쓰고 있는 `OPENAI_BASE_URL` 에서 끌어내니 학생 쪽에
   설정할 것이 없다. 커밋이나 테스트가 통과한 턴 끝에 한 줄로만 권한다(하루 한 번)
-- `furio agents` 로 이 컴퓨터에서 하던 세션 목록을 claude agents 와 같은 구성(프로젝트
+- `fure agents` 로 이 컴퓨터에서 하던 세션 목록을 claude agents 와 같은 구성(프로젝트
   폴더별 묶음, 한 줄에 제목·요약·나이, 아래 "새 세션" 입력상자)으로 열고, 다른 폴더 세션도 그
-  자리에서 이어 쓴다 — 고르면 그 폴더에서 furio 를 다시 띄우고 터미널을 넘긴다. 세션 안에서는
+  자리에서 이어 쓴다 — 고르면 그 폴더에서 fure 를 다시 띄우고 터미널을 넘긴다. 세션 안에서는
   빈 프롬프트에서 `←` 를 누르거나 `/switch` 로 같은 화면을 연다 — 대화 위에 따로 뜨는
   대체 화면(ctrl+o 전사와 같은 방식)이라 들어갔다 나와도 자리가 같고, `Esc`·`ctrl+c` 로
   닫으면 대화가 그대로 돌아온다. 세션의 설정·
@@ -22,14 +22,14 @@ furio 의 화면은 [openclaude](https://github.com/Twigpine/openclaude)(Claude 
   바꿔서는 가져올 수 없다. 물려받은 피커는 현재 저장소 세션만 보여줬고, Ctrl+A 로 펼쳐
   다른 폴더 것을 고르면 재개하지 않고 `cd … && claude --resume <id>` 를 클립보드에 넣고
   끝났다(이름도 claude 로 틀려 있었다)
-- 시작 화면과 환영 상자를 연구실 표식(SOTA / furio)으로 바꾸고, 시작 화면은 로고·한 줄 소개·
+- 시작 화면과 환영 상자를 연구실 표식(SOTA / FuRe)으로 바꾸고, 시작 화면은 로고·한 줄 소개·
   버전만 남긴다 — Provider/Model/Endpoint 박스는 상태줄과 `/model` 에 이미 있는 내용이라 걷어냈다
-- 로고를 글자 단위로 칠한다 — 아홉 글자(SOTA 4 + FURIO 5)가 청록에서 분홍까지 한 색씩
+- 로고를 글자 단위로 칠한다 — 여덟 글자(SOTA 4 + FuRe 4)가 청록에서 분홍까지 한 색씩
   나눠 가진다(`sota` 팔레트, 기본값). 물려받은 방식은 한 줄 안에서 색이 팔레트의 절반만큼
   움직여 같은 단어의 첫 글자와 끝 글자가 따로 놀았고, 색도 주황이라 Claude 쪽 표식과
-  닮아 있었다. 글자 폭이 제각각이라(FURIO 의 I 만 3칸) 칸 너비를 그림 옆에 데이터로 둔다.
+  닮아 있었다. 글자 폭이 제각각이라(SOTA 는 9칸씩, FuRe 는 9, 8, 9, 8칸) 칸 너비를 그림 옆에 데이터로 둔다.
   업스트림 팔레트 5종은 그대로라 `/logo` 로 언제든 바꿀 수 있다
-- 수업판(`FURIO_EDITION=class`)만: `/login`·`/logout` 이 furio 게이트웨이 계정용으로 바뀐다 — 터미널에 기기 코드,
+- 수업판(`FURIO_EDITION=class`)만: `/login`·`/logout` 이 FuRe 게이트웨이 계정용으로 바뀐다 — 터미널에 기기 코드,
   브라우저에 터미널의 코드와 이메일, 비밀번호를 넣어 로그인, 토큰은 `~/.furio/key`(0600). 상태줄에 계정 이메일·`로그인 필요: /login`·
   계정 정지·`수업 닫힘 · 다음 …`·공지. 공식 마켓 자동 설치·선언된 마켓 백그라운드 reconcile·`/ads` 를 꺼서
   학생 PC 는 게이트웨이 밖으로 나가지 않는다. 일반판은 그대로
