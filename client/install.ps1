@@ -1,5 +1,5 @@
 # ───────────────────────────────────────────────────────────────────────────
-# furio 설치기 (Windows PowerShell) — Claude Code 같은 코딩 에이전트(openclaude) + 서버 NPU
+# fure 설치기 (Windows PowerShell): Claude Code 같은 코딩 에이전트(openclaude) + 서버 NPU
 #
 # 사용 (PowerShell). SDI_SERVER = 라우터 주소:
 #   원격(집/외부): 먼저 SSH 터널 후 http://127.0.0.1:8400 (외부 입구는 SSH 뿐)
@@ -8,19 +8,22 @@
 #   사내 LAN: $env:SDI_SERVER="http://<SERVER_IP>:8400"
 #   powershell -ExecutionPolicy Bypass -File install.ps1
 #
-# 설치 후:  furio            # Claude 같은 코딩 에이전트 TUI
-#           furio -p "..."   # 비대화형 한 줄
+# 설치 후:  fure             # Claude 같은 코딩 에이전트 TUI
+#           fure -p "..."    # 비대화형 한 줄
+# 설치 위치 %USERPROFILE%\.furio, 명령 fure(옛 이름 furio.cmd 는 fure 를 부른다).
 # ───────────────────────────────────────────────────────────────────────────
 $ErrorActionPreference = "Stop"
 if (-not $env:SDI_SERVER) { throw "SDI_SERVER 를 지정하세요 (예: http://127.0.0.1:8400)" }
 $server = $env:SDI_SERVER.TrimEnd('/')
 $key    = if ($env:SDI_API_KEY) { $env:SDI_API_KEY } else { '' }
 if ($key -and ($key -notmatch '^[A-Za-z0-9._-]+$')) { throw "SDI_API_KEY 에 허용 안 되는 문자(영숫자와 . _ - 만)" }
-$cmd    = if ($env:FURIO_CMD)        { $env:FURIO_CMD }        else { 'furio' }
+$cmd    = if ($env:FURIO_CMD)        { $env:FURIO_CMD }        else { 'fure' }
+$renamed = $false
+if ($cmd -eq 'furio') { $cmd = 'fure'; $renamed = $true }
 $model  = if ($env:FURIO_MODEL)      { $env:FURIO_MODEL }      else { 'gpt-oss-120b' }
 $maxout = if ($env:FURIO_MAX_OUTPUT) { $env:FURIO_MAX_OUTPUT } else { '8192' }
 $auto   = if ($env:FURIO_AUTO)       { $env:FURIO_AUTO }       else { '' }   # 완전자동 기본값(빈값=확인모드)
-$HomeDir = Join-Path $env:USERPROFILE ".$cmd"
+$HomeDir = Join-Path $env:USERPROFILE ".furio"
 $BinDir  = Join-Path $HomeDir "bin"
 New-Item -ItemType Directory -Force -Path $HomeDir,$BinDir | Out-Null
 
@@ -175,6 +178,12 @@ $lines = @(
   "`"$ocBin`" %AUTO_ARGS% %TOOL_ARGS% %*"
 ) -join "`r`n"
 [System.IO.File]::WriteAllText((Join-Path $BinDir "$cmd.cmd"), $lines + "`r`n", (New-Object System.Text.ASCIIEncoding))
+# 옛 명령 furio.cmd 는 fure 를 부르는 한 줄로 남긴다(옛 래퍼 자리). 옛 래퍼를 덮으면 새 이름을 알린다.
+if ($cmd -eq 'fure') {
+  $oldCmd = Join-Path $BinDir 'furio.cmd'
+  if ((Test-Path $oldCmd) -and -not ((Get-Content -Raw $oldCmd) -match 'fure\.cmd')) { $renamed = $true }
+  [System.IO.File]::WriteAllText($oldCmd, "@call `"%~dp0fure.cmd`" %*`r`n", (New-Object System.Text.ASCIIEncoding))
+}
 
 # PATH 에 $BinDir 추가 (사용자 환경변수, 세그먼트 단위)
 $userPath = [Environment]::GetEnvironmentVariable("Path","User")
@@ -186,5 +195,7 @@ if ($segments -notcontains $BinDir) {
 Write-Host ""
 Write-Host "[OK] 설치 완료. (openclaude: $HomeDir, 명령: $BinDir\$cmd.cmd)"
 Write-Host "     실행:  $cmd   /   $cmd -p ""..."" /   $cmd --model gpt-oss-120b"
-Write-Host "     ⚠️ 작업은 일반 프로젝트 폴더에서(.claude 등 민감 경로엔 쓰기 차단). 터널 방식이면 furio 쓰는 동안 터널 유지."
-Write-Host "     제거:  Remove-Item -Recurse -Force ""$HomeDir""; Remove-Item ""$BinDir\$cmd.cmd"""
+Write-Host "     ⚠️ 작업은 일반 프로젝트 폴더에서(.claude 등 민감 경로엔 쓰기 차단). 터널 방식이면 $cmd 쓰는 동안 터널 유지."
+$rmOld = if ($cmd -eq 'fure') { "; Remove-Item ""$BinDir\furio.cmd""" } else { '' }
+Write-Host "     제거:  Remove-Item -Recurse -Force ""$HomeDir""; Remove-Item ""$BinDir\$cmd.cmd""$rmOld"
+if ($renamed) { Write-Host "     앞으로 fure 로 실행하세요. furio 도 당분간 됩니다." }
